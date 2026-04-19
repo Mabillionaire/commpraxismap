@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community of Praxis — Development Opportunities</title>
+
+<!-- Leaflet (official unpkg CDN) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Typography -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:          #f7f1e6;
+    --bg-paper:    #fffdf8;
+    --ink:         #1f1b16;
+    --ink-soft:    #4a4037;
+    --ink-mute:    #857b6f;
+    --line:        #e4d9c5;
+    --line-strong: #c7b99f;
+    --rule:        #1f1b16;
+
+    /* Project 1 — Mobile Cooperative Commercial Pilot (deep ochre) */
+    --p1:      #8a6b1f;
+    --p1-ink:  #5f4a12;
+    --p1-soft: #ece1c4;
+
+    /* Project 2 — Cooperative Mixed-Use Space (deep teal) */
+    --p2:      #0f6b5c;
+    --p2-ink:  #08493e;
+    --p2-soft: #dde9e4;
+
+    /* Project 3 — Racine Corridor Cluster (terracotta) */
+    --p3:      #b14a28;
+    --p3-ink:  #7e321b;
+    --p3-soft: #f1ddce;
+
+    --gold:   #a67c2e;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- PAGE FRAME ---------- */
+  .sheet {
+    max-width: 1280px;
+    margin: 24px auto;
+    background: var(--bg-paper);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 1px 0 rgba(31,27,22,0.04), 0 24px 60px -30px rgba(31,27,22,0.18);
+    padding: 40px 48px 36px;
+  }
+
+  /* ---------- MASTHEAD ---------- */
+  .masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: end;
+    padding-bottom: 22px;
+    border-bottom: 2px solid var(--rule);
+    margin-bottom: 26px;
+  }
+  .eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .masthead h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .masthead h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  .masthead .sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    margin: 0;
+  }
+
+  .totals {
+    text-align: right;
+    white-space: nowrap;
+    border-left: 1px solid var(--line);
+    padding-left: 28px;
+  }
+  .totals .label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .totals .big {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .totals .meta {
+    font-size: 12px;
+    color: var(--ink-mute);
+    margin-top: 6px;
+  }
+
+  /* ---------- MAIN GRID ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  /* ---------- MAP ---------- */
+  .map-wrap {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    background: #eee;
+    overflow: hidden;
+    min-height: 720px;
+  }
+  #map { position: absolute; inset: 0; }
+  .map-legend {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    background: rgba(255, 253, 248, 0.96);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--line-strong);
+    padding: 10px 14px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    z-index: 500;
+    box-shadow: 0 4px 18px -6px rgba(31,27,22,0.25);
+  }
+  .map-legend .legend-title {
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .map-legend .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 3px 0;
+  }
+  .swatch {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex: none;
+    border: 2px solid var(--bg-paper);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+  }
+
+  /* Custom map pins — pill shape so multi-char labels (4a, 4b) fit */
+  .map-pin {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 17px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border: 3px solid #fffdf8;
+    box-shadow: 0 3px 10px rgba(31,27,22,0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease;
+    white-space: nowrap;
+  }
+  .map-pin:hover { transform: scale(1.08); }
+
+  .leaflet-popup-content-wrapper {
+    border-radius: 2px;
+    box-shadow: 0 10px 30px -10px rgba(31,27,22,0.35);
+    border: 1px solid var(--line-strong);
+    background: var(--bg-paper);
+  }
+
+  /* Layer switcher — matches the paper/editorial aesthetic */
+  .leaflet-control-layers {
+    background: rgba(255, 253, 248, 0.96) !important;
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--line-strong) !important;
+    border-radius: 0 !important;
+    box-shadow: 0 4px 18px -6px rgba(31,27,22,0.25) !important;
+    padding: 10px 12px !important;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .leaflet-control-layers-expanded {
+    padding: 10px 12px !important;
+  }
+  .leaflet-control-layers::before {
+    content: 'Base Map';
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .leaflet-control-layers-base label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0;
+    cursor: pointer;
+  }
+  .leaflet-control-layers-separator { display: none; }
+  .leaflet-popup-content {
+    margin: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    min-width: 200px;
+  }
+  .popup-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .popup-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .popup-meta {
+    color: var(--ink-soft);
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .popup-cost {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------- SIDEBAR (PROPERTY DIRECTORY) ---------- */
+  .directory { display: flex; flex-direction: column; gap: 20px; }
+
+  .group {
+    border: 1px solid var(--line-strong);
+    background: var(--bg-paper);
+    padding: 18px 20px 14px;
+    position: relative;
+  }
+  .group::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--group-color);
+  }
+  .group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 10px;
+  }
+  .group-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--ink);
+    margin: 0;
+  }
+  .group-name span {
+    color: var(--group-color);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .group-sub {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .group-total {
+    text-align: right;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .group-total small {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-mute);
+    margin-bottom: 3px;
+  }
+
+  .prop-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .prop {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .prop:last-child { border-bottom: none; padding-bottom: 4px; }
+  .prop-num {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 13px;
+    background: var(--group-color);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    flex: none;
+    align-self: start;
+    margin-top: 1px;
+    white-space: nowrap;
+  }
+  .prop-body .addr {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .prop-body .note {
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    margin-top: 1px;
+  }
+  .prop-cost {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 1px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .footer {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 2px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.04em;
+  }
+  .footer .mark {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px) {
+    .sheet { padding: 24px 20px; margin: 12px; }
+    .masthead { grid-template-columns: 1fr; gap: 14px; }
+    .totals { text-align: left; border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .map-wrap { min-height: 420px; }
+  }
+
+  /* ---------- PRINT ---------- */
+  @media print {
+    @page { size: letter portrait; margin: 0.45in; }
+    html, body { background: #fff !important; }
+    body { font-size: 10.5px; }
+    .sheet {
+      margin: 0; padding: 0;
+      border: none; box-shadow: none;
+      background: #fff;
+      max-width: 100%;
+    }
+    .masthead {
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid #000;
+    }
+    .masthead h1 { font-size: 22px; }
+    .totals .big { font-size: 24px; }
+    .totals { padding-left: 16px; }
+    .grid {
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+    }
+    .map-wrap {
+      min-height: 0;
+      height: 4.6in;
+      border-color: #000;
+    }
+    .map-legend {
+      font-size: 9px;
+      padding: 6px 9px;
+    }
+    .group { padding: 10px 12px 8px; page-break-inside: avoid; }
+    .group-name { font-size: 13px; }
+    .group-total { font-size: 15px; }
+    .prop { padding: 5px 0; }
+    .prop-body .addr { font-size: 11px; }
+    .prop-body .note { font-size: 9.5px; }
+    .prop-cost { font-size: 11.5px; }
+    .prop-num { min-width: 20px; height: 20px; font-size: 10px; padding: 0 5px; border-radius: 10px; }
+    .footer { font-size: 9px; margin-top: 12px; padding-top: 8px; }
+    .leaflet-control-zoom, .leaflet-control-attribution, .leaflet-control-layers { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Cooperative Development Portfolio · Englewood</p>
+      <h1>Community of Praxis <em>Development Opportunities</em></h1>
+      <p class="sub">A three-project portfolio of acquisition &amp; rehab opportunities — a mobile commercial pilot, a cooperative mixed-use anchor, and a cooperative cluster of vacant lots along the Racine corridor.</p>
+    </div>
+    <div class="totals">
+      <div class="label">Portfolio Total</div>
+      <div class="big">$536,000+</div>
+      <div class="meta">14 parcels · 6 sites · 3 projects</div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="grid">
+
+    <!-- MAP -->
+    <div class="map-wrap">
+      <div id="map"></div>
+      <div class="map-legend">
+        <div class="legend-title">Projects</div>
+        <div class="row"><span class="swatch" style="background:var(--p1)"></span> 1 · Mobile Cooperative Pilot</div>
+        <div class="row"><span class="swatch" style="background:var(--p2)"></span> 2 · Cooperative Mixed-Use</div>
+        <div class="row"><span class="swatch" style="background:var(--p3)"></span> 3 · Racine Corridor Cluster</div>
+        <div class="row" style="margin-top:6px; padding-top:6px; border-top:1px solid var(--line);">
+          <span class="swatch" style="background:repeating-linear-gradient(45deg,#4fa862,#4fa862 3px,#2d7d3a 3px,#2d7d3a 6px); border-radius:2px;"></span>
+          Englewood Nature Trail
+        </div>
+        <div class="row">
+          <span class="swatch" style="background:#bac9d8; border:1px dashed #7a90a8; border-radius:2px; box-shadow:none;"></span>
+          Completed study areas
+        </div>
+      </div>
+    </div>
+
+    <!-- DIRECTORY -->
+    <aside class="directory">
+
+      <!-- PROJECT 1 -->
+      <section class="group" style="--group-color: var(--p1);">
+        <div class="group-head">
+          <div>
+            <h2 class="group-name">Project 1 <span>Mobile Cooperative Commercial Pilot</span></h2>
+            <div class="group-sub">Acquisition &amp; Rehab</div>
+          </div>
+          <div class="group-total"><small>Subtotal</small>$30,000</div>
+        </div>
+        <ol class="prop-list">
+          <li class="prop">
+            <div class="prop-num">1</div>
+            <div class="prop-body">
+              <div class="addr">5958 S Carpenter St</div>
+              <div class="note">Acquisition &amp; rehab</div>
+            </div>
+            <div class="prop-cost">$30,000</div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- PROJECT 2 -->
+      <section class="group" style="--group-color: var(--p2);">
+        <div class="group-head">
+          <div>
+            <h2 class="group-name">Project 2 <span>Cooperative Mixed-Use Space</span></h2>
+            <div class="group-sub">Site options · 59th Street</div>
+          </div>
+          <div class="group-total"><small>Subtotal</small>$400,000</div>
+        </div>
+        <ol class="prop-list">
+          <li class="prop">
+            <div class="prop-num">2</div>
+            <div class="prop-body">
+              <div class="addr">937 W 59th St</div>
+              <div class="note">Acquisition &amp; rehab</div>
+            </div>
+            <div class="prop-cost">$250,000</div>
+          </li>
+          <li class="prop">
+            <div class="prop-num">3</div>
+            <div class="prop-body">
+              <div class="addr">1153 W 59th St</div>
+              <div class="note">Acquisition &amp; rehab</div>
+            </div>
+            <div class="prop-cost">$150,000</div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- PROJECT 3 -->
+      <section class="group" style="--group-color: var(--p3);">
+        <div class="group-head">
+          <div>
+            <h2 class="group-name">Project 3 <span>Racine Corridor Cooperative Cluster</span></h2>
+            <div class="group-sub">Vacant lots near 71st &amp; Racine</div>
+          </div>
+          <div class="group-total"><small>Acquisition Subtotal</small>$106,000</div>
+        </div>
+        <ol class="prop-list">
+          <li class="prop">
+            <div class="prop-num">4a</div>
+            <div class="prop-body">
+              <div class="addr">1202 – 1210 W 71st Pl</div>
+              <div class="note">4 vacant lots behind Co-op Racine property</div>
+            </div>
+            <div class="prop-cost">$30,000</div>
+          </li>
+          <li class="prop">
+            <div class="prop-num">4b</div>
+            <div class="prop-body">
+              <div class="addr">7133 S Racine Ave</div>
+              <div class="note">Single lot</div>
+            </div>
+            <div class="prop-cost">$16,000</div>
+          </li>
+          <li class="prop">
+            <div class="prop-num">4c</div>
+            <div class="prop-body">
+              <div class="addr">7300 S Racine Ave</div>
+              <div class="note">6 additional vacant lots</div>
+            </div>
+            <div class="prop-cost">$60,000</div>
+          </li>
+        </ol>
+      </section>
+
+    </aside>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="mark">Community of Praxis · Englewood &amp; West Englewood</div>
+    <div>All figures approximate · Subject to due diligence</div>
+  </footer>
+
+</div>
+
+<script>
+  /* =============================================================
+     Property data — edit costs / notes here.
+     Coordinates are accurate street addresses (Google Places).
+     ============================================================= */
+  const PROPS = [
+    // Project 1 — Mobile Cooperative Commercial Pilot
+    { id: '1',  group: 'P1', lat: 41.785254, lng: -87.651362,
+      addr: '5958 S Carpenter St', note: 'Acquisition & rehab', cost: 30000 },
+    // Project 2 — Cooperative Mixed-Use Space (site options)
+    { id: '2',  group: 'P2', lat: 41.786864, lng: -87.648873,
+      addr: '937 W 59th St',  note: 'Acquisition & rehab', cost: 250000 },
+    { id: '3',  group: 'P2', lat: 41.786777, lng: -87.654282,
+      addr: '1153 W 59th St', note: 'Acquisition & rehab', cost: 150000 },
+    // Project 3 — Racine Corridor Cooperative Cluster
+    { id: '4a', group: 'P3', lat: 41.764415, lng: -87.654304,
+      addr: '1202 – 1210 W 71st Pl', note: '4 vacant lots behind Co-op Racine', cost: 30000 },
+    { id: '4b', group: 'P3', lat: 41.764060, lng: -87.653838,
+      addr: '7133 S Racine Ave', note: 'Single lot', cost: 16000 },
+    { id: '4c', group: 'P3', lat: 41.761282, lng: -87.654376,
+      addr: '7300 S Racine Ave', note: '6 additional vacant lots', cost: 60000 },
+  ];
+
+  const GROUPS = {
+    P1: { label: 'Project 1 · Mobile Cooperative Pilot',  color: '#8a6b1f' },
+    P2: { label: 'Project 2 · Cooperative Mixed-Use',     color: '#0f6b5c' },
+    P3: { label: 'Project 3 · Racine Corridor Cluster',   color: '#b14a28' },
+  };
+
+  /* =============================================================
+     Map init
+     ============================================================= */
+  const map = L.map('map', {
+    zoomControl: true,
+    scrollWheelZoom: true,
+    attributionControl: true,
+    zoomSnap: 0.5,    // allow half-step zoom (14.5, 15.5, etc.)
+    zoomDelta: 0.5,   // +/- buttons step by 0.5
+  });
+
+  /* =============================================================
+     Base layers
+     · Streets:    CARTO Voyager — light paper-style with streets
+     · Satellite:  Esri World Imagery — aerial context
+     ============================================================= */
+  const baseLayers = {
+    'Streets': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap · © CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19,
+    }),
+    'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
+      maxZoom: 19,
+    }),
+  };
+
+  baseLayers['Streets'].addTo(map);
+  L.control.layers(baseLayers, null, { position: 'topright', collapsed: false }).addTo(map);
+
+  /* =============================================================
+     Completed Study Areas
+     Feasibility study footprints surrounding the 59th Street
+     corridor, spanning portions of the 58th–60th / Aberdeen–Morgan
+     area. Rendered as soft polygons beneath the trail and pins.
+     ============================================================= */
+  const STUDY_AREAS = [
+    {
+      name: 'North Study Area',
+      note: 'Completed feasibility study<br>58th–59th · Carpenter → Morgan',
+      coords: [
+        [41.78878, -87.65108],   // NW · 58th & Carpenter
+        [41.78878, -87.64988],   // NE · 58th & Morgan
+        [41.78693, -87.64988],   // SE · 59th & Morgan
+        [41.78693, -87.65108],   // SW · 59th & Carpenter
+      ],
+    },
+    {
+      name: 'South Study Area',
+      note: 'Completed feasibility study<br>59th–60th · Aberdeen → Morgan',
+      coords: [
+        [41.78693, -87.65225],   // NW · 59th & Aberdeen
+        [41.78693, -87.64988],   // NE · 59th & Morgan
+        [41.78512, -87.64988],   // SE · 60th & Morgan
+        [41.78512, -87.65225],   // SW · 60th & Aberdeen
+      ],
+    },
+  ];
+
+  STUDY_AREAS.forEach(area => {
+    L.polygon(area.coords, {
+      color: '#7a90a8',
+      weight: 1.25,
+      dashArray: '4,4',
+      fillColor: '#bac9d8',
+      fillOpacity: 0.38,
+      interactive: true,
+    })
+    .addTo(map)
+    .bindPopup(`
+      <div class="popup-eyebrow" style="color:#5a7290">Completed Study Area</div>
+      <div class="popup-title">${area.name}</div>
+      <div class="popup-meta">${area.note}</div>
+    `);
+  });
+
+  /* =============================================================
+     Englewood Nature Trail
+     A 1.75-mile elevated greenway along a former rail embankment,
+     running mid-block between 58th and 59th Streets from Hoyne Ave
+     in the west to Lowe Ave in the east.
+     ============================================================= */
+  const TRAIL_LAT_N = 41.78802;   // north edge of rail embankment
+  const TRAIL_LAT_S = 41.78726;   // south edge of rail embankment
+  const TRAIL_LNG_W = -87.67929;  // Hoyne Ave (2100 W)
+  const TRAIL_LNG_E = -87.64347;  // Lowe Ave (700 W)
+
+  const natureTrail = L.polygon([
+    [TRAIL_LAT_N, TRAIL_LNG_W],
+    [TRAIL_LAT_N, TRAIL_LNG_E],
+    [TRAIL_LAT_S, TRAIL_LNG_E],
+    [TRAIL_LAT_S, TRAIL_LNG_W],
+  ], {
+    color: '#2d7d3a',
+    weight: 1.5,
+    fillColor: '#4fa862',
+    fillOpacity: 0.35,
+    dashArray: '4,4',
+    interactive: true,
+  }).addTo(map);
+
+  natureTrail.bindPopup(`
+    <div class="popup-eyebrow" style="color:#2d7d3a">Planned Greenway</div>
+    <div class="popup-title">Englewood Nature Trail</div>
+    <div class="popup-meta">1.75-mile elevated rail-to-trail greenway<br>Hoyne Ave → Lowe Ave, mid-block 58th/59th St</div>
+  `);
+
+  /* =============================================================
+     Markers
+     ============================================================= */
+  function pinIcon(label, color) {
+    const width = String(label).length > 1 ? 44 : 34;
+    return L.divIcon({
+      className: '',
+      html: `<div class="map-pin" style="background:${color}">${label}</div>`,
+      iconSize: [width, 34],
+      iconAnchor: [width / 2, 17],
+      popupAnchor: [0, -16],
+    });
+  }
+
+  const markers = [];
+  PROPS.forEach(p => {
+    const g = GROUPS[p.group];
+    const m = L.marker([p.lat, p.lng], { icon: pinIcon(p.id, g.color) }).addTo(map);
+    m.bindPopup(`
+      <div class="popup-eyebrow" style="color:${g.color}">Site ${p.id} · ${g.label}</div>
+      <div class="popup-title">${p.addr}</div>
+      <div class="popup-meta">${p.note}</div>
+      <div class="popup-cost" style="color:${g.color}">$${p.cost.toLocaleString()}</div>
+    `);
+    markers.push(m);
+  });
+
+  // Fit all markers in view with tight padding
+  const bounds = L.latLngBounds(PROPS.map(p => [p.lat, p.lng]));
+  map.fitBounds(bounds, { padding: [24, 32] });
+
+  /* =============================================================
+     Clicking a sidebar property flies to that marker
+     ============================================================= */
+  document.querySelectorAll('.prop').forEach((el, i) => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', () => {
+      const p = PROPS[i];
+      map.flyTo([p.lat, p.lng], 17, { duration: 0.8 });
+      markers[i].openPopup();
+    });
+  });
+
+  /* =============================================================
+     Ensure tiles are loaded before print (best-effort)
+     ============================================================= */
+  window.addEventListener('beforeprint', () => {
+    map.invalidateSize();
+    map.fitBounds(bounds, { padding: [30, 30] });
+  });
+  window.addEventListener('afterprint', () => {
+    map.invalidateSize();
+    map.fitBounds(bounds, { padding: [24, 32] });
+  });
+</script>
+
+</body>
+</html>
